@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Positionnement - EFPP</title>
+    <!-- Désindexation Google -->
+    <meta name="robots" content="noindex, nofollow">
+    <!-- Intégration Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            background-color: #050505; /* Noir profond */
+            color: #ffffff;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Écran de vérification du Token (Accès Refusé) -->
+    <div id="access-denied" class="hidden text-center max-w-md fade-in">
+        <h1 class="text-3xl font-light text-red-500 mb-4 tracking-wide">Accès Restreint</h1>
+        <p class="text-gray-400 font-light">Ce lien est invalide, incomplet ou a expiré. Veuillez utiliser le lien sécurisé reçu par e-mail.</p>
+    </div>
+
+    <!-- Conteneur principal de l'application -->
+    <div id="app-container" class="hidden w-full max-w-2xl bg-[#111111] border border-gray-800 rounded-xl shadow-2xl p-8 fade-in">
+        
+        <!-- Logo EFPP (Texte pour l'exemple) -->
+        <div class="text-center mb-8 border-b border-gray-800 pb-6">
+            <h2 class="text-xl font-bold tracking-widest text-gray-300">EFPP</h2>
+            <p class="text-xs text-gray-500 uppercase tracking-widest mt-1">E-Faculté de Psychologie et Psychanalyse</p>
+        </div>
+
+        <!-- Écran d'accueil -->
+        <div id="screen-intro" class="text-center fade-in">
+            <h1 class="text-3xl font-light mb-6 leading-tight">Êtes-vous faite pour devenir <br><span class="text-blue-500 font-medium">Praticien TCC ?</span></h1>
+            <p class="text-gray-400 mb-8 font-light leading-relaxed">Un test exclusif en 10 questions pour évaluer votre profil, identifier vos forces cliniques et savoir si l'approche des Thérapies Cognitivo-Comportementales est faite pour vous.</p>
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-3 rounded text-sm tracking-wide transition duration-300 w-full sm:w-auto">
+                COMMENCER L'ÉVALUATION
+            </button>
+        </div>
+
+        <!-- Écran du Quiz -->
+        <div id="screen-quiz" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-xs text-blue-500 font-semibold tracking-widest uppercase" id="question-counter">Question 1/10</span>
+            </div>
+            
+            <h2 id="question-title" class="text-xl font-light mb-8 leading-snug"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                <!-- Les options seront générées ici par JavaScript -->
+            </div>
+        </div>
+
+        <!-- Écran de Résultat -->
+        <div id="screen-result" class="hidden text-center fade-in">
+            <div class="inline-block p-4 rounded-full bg-blue-900/30 mb-6">
+                <svg class="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h1 id="result-title" class="text-2xl font-medium mb-4 text-white"></h1>
+            <p id="result-message" class="text-gray-400 mb-8 font-light leading-relaxed"></p>
+            <a id="result-cta" href="#" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-500 text-white px-8 py-3 rounded text-sm tracking-wide transition duration-300 w-full sm:w-auto">
+                <!-- Le texte du CTA sera généré par JS -->
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        // Configuration de la sécurité par Token
+        const REQUIRED_TOKEN = "efpp_tcc_2024";
+
+        // Base de données des questions
+        const questions = [
+            {
+                question: "Aujourd'hui, comment décririez-vous votre rapport à votre vie professionnelle actuelle ?",
+                options: [
+                    { text: "J'ai fait le tour, je ressens un besoin profond de donner plus de sens à mon quotidien et d'avoir un impact concret.", score: 3 },
+                    { text: "C'est confortable, mais je me surprends souvent à rêver d'autre chose sans oser sauter le pas.", score: 2 },
+                    { text: "Je suis en pleine réflexion, j'explore différentes pistes sans urgence.", score: 1 }
+                ]
+            },
+            {
+                question: "Face à un problème complexe, quelle est votre approche naturelle ?",
+                options: [
+                    { text: "J'aime décortiquer la situation étape par étape pour trouver des solutions pratiques et avancer.", score: 3 },
+                    { text: "J'essaie de comprendre l'origine profonde du problème, mais je m'y perds parfois.", score: 2 },
+                    { text: "J'attends souvent que la situation se tasse d'elle-même.", score: 1 }
+                ]
+            },
+            {
+                question: "Pensez-vous qu'il soit possible d'apprendre à quelqu'un à modifier ses schémas de pensée pour aller mieux ?",
+                options: [
+                    { text: "Absolument. Nos pensées influencent nos émotions et nos comportements, c'est la clé du changement.", score: 3 },
+                    { text: "J'aimerais le croire, mais j'ai peur que certains blocages soient trop profonds pour être changés.", score: 2 },
+                    { text: "Je pense que les gens ne changent pas vraiment au fond d'eux-mêmes.", score: 1 }
+                ]
+            },
+            {
+                question: "Si vous deviez accompagner quelqu'un en souffrance, qu'est-ce qui vous valoriserait le plus ?",
+                options: [
+                    { text: "L'aider à surmonter sa difficulté en quelques mois grâce à des objectifs précis et mesurables.", score: 3 },
+                    { text: "Être une présence réconfortante sur le long terme, même si je ne sais pas toujours 'quels outils' utiliser.", score: 2 },
+                    { text: "Je ne sais pas encore si je serais capable de supporter la détresse de quelqu'un.", score: 1 }
+                ]
+            },
+            {
+                question: "Une petite voix vous dit parfois 'Je ne suis pas psychologue, qui suis-je pour aider les autres ?'... Que lui répondez-vous ?",
+                options: [
+                    { text: "Je vais acquérir des protocoles cliniques prouvés scientifiquement pour être pleinement légitime.", score: 3 },
+                    { text: "C'est exactement cette pensée qui me fait peur et me paralyse aujourd'hui...", score: 2 },
+                    { text: "C'est vrai, je devrais peut-être chercher un autre domaine d'activité.", score: 1 }
+                ]
+            },
+            {
+                question: "La méthode TCC demande d'être dans l'interaction : on explique, on donne des exercices, on fixe des objectifs. Cela vous correspond-il ?",
+                options: [
+                    { text: "Tout à fait. J'aime l'idée d'une thérapie dynamique où le patient et le praticien collaborent.", score: 3 },
+                    { text: "Cela m'attire, mais je crains de ne pas savoir quoi dire si la personne face à moi bloque.", score: 2 },
+                    { text: "Je préférerais une méthode où le thérapeute reste silencieux et écoute simplement.", score: 1 }
+                ]
+            },
+            {
+                question: "L'idée de reprendre une formation demande environ 4h de travail par semaine. Comment vous projetez-vous ?",
+                options: [
+                    { text: "C'est le rythme idéal, j'ai hâte de me plonger dans la vraie pratique et les protocoles.", score: 3 },
+                    { text: "Je suis très motivée, mais j'espère ne pas me sentir isolée derrière mon écran.", score: 2 },
+                    { text: "Cela me semble difficile à intégrer dans mon emploi du temps actuel.", score: 1 }
+                ]
+            },
+            {
+                question: "Pour vous, une bonne thérapie repose avant tout sur :",
+                options: [
+                    { text: "Une méthode structurée, des outils pratiques et des résultats évalués.", score: 3 },
+                    { text: "Une forte intuition et beaucoup d'empathie, même si le cadre est moins strict.", score: 2 },
+                    { text: "Le hasard des rencontres, le temps et la discussion libre.", score: 1 }
+                ]
+            },
+            {
+                question: "Comment réagiriez-vous face à un patient qui souffre d'une phobie sociale sévère ?",
+                options: [
+                    { text: "Je l'accompagnerais progressivement à affronter ses peurs, avec des exercices ciblés.", score: 3 },
+                    { text: "J'aurais très envie de l'aider, mais j'aurais peur de faire une erreur.", score: 2 },
+                    { text: "Je serais mal à l'aise et je préférerais le réorienter immédiatement.", score: 1 }
+                ]
+            },
+            {
+                question: "Imaginez-vous dans 12 mois, recevant votre tout premier patient. Que ressentez-vous ?",
+                options: [
+                    { text: "Une immense fierté et de l'assurance, car je saurai comment mener ma première séance.", score: 3 },
+                    { text: "Un mélange d'excitation et de vertige. Cela m'impressionne beaucoup.", score: 2 },
+                    { text: "Je n'arrive pas encore du tout à me projeter aussi loin.", score: 1 }
+                ]
+            }
+        ];
+
+        // Variables d'état
+        let currentQuestionIndex = 0;
+        let totalScore = 0;
+
+        // Initialisation de l'application
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userToken = urlParams.get('token');
+
+            if (userToken === REQUIRED_TOKEN) {
+                document.getElementById('app-container').classList.remove('hidden');
+            } else {
+                document.getElementById('access-denied').classList.remove('hidden');
+            }
+        };
+
+        // Démarrer le quiz
+        function startQuiz() {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Charger une question
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1}/${questions.length}`;
+            document.getElementById('question-title').innerText = q.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = ''; // Vider les anciennes options
+
+            // Mélanger les options pour éviter que la bonne réponse soit toujours "A"
+            const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.className = "w-full text-left p-4 rounded bg-[#1a1a1a] border border-gray-800 hover:border-blue-500 hover:bg-[#202020] transition duration-200 text-gray-300 font-light leading-relaxed";
+                button.innerText = option.text;
+                button.onclick = () => selectOption(option.score);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Gérer la sélection d'une réponse
+        function selectOption(score) {
+            totalScore += score;
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                // Animation de transition légère
+                const quizScreen = document.getElementById('screen-quiz');
+                quizScreen.classList.remove('fade-in');
+                void quizScreen.offsetWidth; // Trigger reflow
+                quizScreen.classList.add('fade-in');
+                
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // Afficher le résultat final
+        function showResult() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            const titleEl = document.getElementById('result-title');
+            const messageEl = document.getElementById('result-message');
+            const ctaEl = document.getElementById('result-cta');
+
+            if (totalScore >= 24) {
+                titleEl.innerText = "Tu es prête à te lancer. La TCC est ton évidence.";
+                messageEl.innerText = "Tes réponses sont claires : tu as non seulement la volonté d'aider les autres, mais aussi l'esprit structuré qu'exige la Thérapie Cognitivo-Comportementale. Tu as compris que l'empathie a besoin d'outils concrets. Dans 12 mois, tu pourrais recevoir ton premier patient en cabinet, avec l'assurance de savoir exactement comment mener ta séance. Ne laisse pas ce potentiel en attente.";
+                ctaEl.innerText = "Réserver mon appel d'admission (20 min)";
+                ctaEl.href = "https://www.efpp-e-learning.com/"; // Remplacer par le lien Calendly/RDV
+            } else if (totalScore >= 17) {
+                titleEl.innerText = "Tu as un immense potentiel, voici ce qu'il te manque.";
+                messageEl.innerText = "Tu possèdes une réelle capacité d'écoute et un désir profond de redonner du sens à ta vie professionnelle. Cependant, tu ressens encore des appréhensions. Ce syndrome de l'imposteur est normal. Notre formation est conçue par un psychiatre clinicien pour te fournir un cadre scientifique rassurant, des protocoles détaillés, et transformer ton doute en légitimité professionnelle.";
+                ctaEl.innerText = "Découvrir les témoignages";
+                ctaEl.href = "https://www.efpp-e-learning.com/"; // Remplacer par le lien vers la page témoignages
+            } else {
+                titleEl.innerText = "Tu as une belle intuition, prenons le temps de l'explorer.";
+                messageEl.innerText = "Ton désir d'aider les autres est bien présent, mais ton projet de reconversion est encore en phase d'incubation. Vouloir se réinventer n'est pas un caprice, c'est un signal de ton intuition qui mérite d'être écouté, sans pression. La méthode TCC pourrait t'apporter le cadre que tu cherches, mais chaque chose en son temps.";
+                ctaEl.innerText = "Télécharger le programme détaillé (PDF)";
+                ctaEl.href = "https://www.efpp-e-learning.com/"; // Remplacer par le lien PDF
+            }
+        }
+    </script>
+</body>
+</html>
