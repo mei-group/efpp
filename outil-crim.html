@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur de Potentiel — IFORCRIM</title>
+    <!-- Désindexation moteurs de recherche -->
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Typographies -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        night:  '#0B1721',
+                        deep:   '#0F1E2A',
+                        panel:  '#132433',
+                        line:   '#22384A',
+                        gold:   '#C9A961',
+                        golddim:'#8F7538'
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans:  ['Inter', 'Helvetica Neue', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B1721;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(201,169,97,0.07) 0%, transparent 45%),
+                radial-gradient(circle at 85% 90%, rgba(30,70,100,0.20) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: #E8EDF2;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        .fade-in { animation: fadeIn .45s ease-out both; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Filet doré décoratif sous les titres */
+        .rule::after {
+            content: '';
+            display: block;
+            width: 54px;
+            height: 1px;
+            margin: 14px auto 0;
+            background: linear-gradient(90deg, transparent, #C9A961, transparent);
+        }
+        .rule-left::after { margin-left: 0; margin-right: auto; }
+
+        /* Barre de progression */
+        .progress-track { background: #1A2B3A; }
+        .progress-bar {
+            background: linear-gradient(90deg, #8F7538, #C9A961);
+            transition: width .45s cubic-bezier(.4,0,.2,1);
+        }
+
+        /* Options */
+        .option {
+            transition: all .22s ease;
+        }
+        .option:hover {
+            border-color: #C9A961;
+            background: #17293A;
+            transform: translateX(3px);
+        }
+        .option:hover .option-dot { border-color: #C9A961; }
+        .option:hover .option-dot::after { opacity: 1; transform: scale(1); }
+        .option-dot::after {
+            content:'';
+            display:block;
+            width:8px; height:8px;
+            border-radius:9999px;
+            background:#C9A961;
+            opacity:0;
+            transform: scale(.3);
+            transition: all .22s ease;
+        }
+
+        /* Jauge circulaire */
+        .gauge-bg   { stroke: #1A2B3A; }
+        .gauge-fill { stroke: url(#goldGrad); stroke-linecap: round; transition: stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1); }
+
+        /* Champs formulaire */
+        .field {
+            background: #0F1E2A;
+            border: 1px solid #22384A;
+            transition: border-color .2s ease;
+        }
+        .field:focus { outline: none; border-color: #C9A961; }
+        .field::placeholder { color: #56717F; }
+
+        /* Bouton or */
+        .btn-gold {
+            background: linear-gradient(135deg, #C9A961, #B08F45);
+            color: #0B1721;
+            transition: all .25s ease;
+        }
+        .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(201,169,97,.22); }
+        .btn-ghost { border: 1px solid #22384A; transition: all .25s ease; }
+        .btn-ghost:hover { border-color: #C9A961; color: #C9A961; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0B1721; }
+        ::-webkit-scrollbar-thumb { background: #22384A; border-radius: 4px; }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+
+<!-- ══════════════════ ACCÈS REFUSÉ ══════════════════ -->
+<div id="access-denied" class="hidden text-center max-w-md fade-in">
+    <p class="text-xs tracking-[0.35em] text-gold uppercase mb-4">IFORCRIM</p>
+    <h1 class="font-serif text-4xl font-light text-white mb-4">Accès restreint</h1>
+    <div class="w-12 h-px bg-gold mx-auto mb-6"></div>
+    <p class="text-slate-400 font-light leading-relaxed text-sm">
+        Ce lien est invalide, incomplet ou expiré.<br>
+        Merci d'utiliser le lien sécurisé reçu par e-mail.
+    </p>
+</div>
+
+<!-- ══════════════════ APPLICATION ══════════════════ -->
+<div id="app-container" class="hidden w-full max-w-3xl fade-in">
+
+    <div class="bg-deep/80 backdrop-blur-sm border border-line rounded-2xl shadow-2xl overflow-hidden">
+
+        <!-- En-tête -->
+        <header class="text-center px-6 sm:px-10 pt-9 pb-7 border-b border-line/70">
+            <h2 class="font-serif text-2xl tracking-[0.3em] text-white">IFORCRIM</h2>
+            <p class="text-[10px] sm:text-[11px] text-slate-500 uppercase tracking-[0.22em] mt-2">
+                Institut de Formation et de Recherche des Criminologues
+            </p>
+        </header>
+
+        <div class="px-6 sm:px-10 py-9 sm:py-11">
+
+            <!-- ─────────── ÉCRAN 1 : INTRO ─────────── -->
+            <section id="screen-intro" class="text-center fade-in">
+                <p class="text-[10px] tracking-[0.3em] text-gold uppercase mb-5">Diagnostic personnalisé · 2 minutes</p>
+
+                <h1 class="font-serif text-3xl sm:text-[2.6rem] leading-[1.15] font-light mb-6">
+                    Votre reconversion en criminologie<br class="hidden sm:block">
+                    est-elle <span class="text-gold italic">réaliste</span> ?
+                </h1>
+
+                <p class="text-slate-400 font-light leading-relaxed max-w-xl mx-auto mb-8 text-[15px]">
+                    En 10 questions, ce calculateur évalue objectivement la faisabilité de votre projet
+                    selon 5 critères pondérés. À la clé : un score sur 100, votre profil détaillé
+                    et un plan d'action adapté à votre situation réelle.
+                </p>
+
+                <!-- Les 5 critères -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-9 text-center">
+                    <div class="bg-panel/60 border border-line rounded-lg py-4 px-2">
+                        <div class="text-xl mb-1.5">⏱️</div>
+                        <p class="text-[11px] text-slate-300 font-medium">Disponibilité</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5">25 pts</p>
+                    </div>
+                    <div class="bg-panel/60 border border-line rounded-lg py-4 px-2">
+                        <div class="text-xl mb-1.5">💰</div>
+                        <p class="text-[11px] text-slate-300 font-medium">Budget</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5">25 pts</p>
+                    </div>
+                    <div class="bg-panel/60 border border-line rounded-lg py-4 px-2">
+                        <div class="text-xl mb-1.5">🎓</div>
+                        <p class="text-[11px] text-slate-300 font-medium">Niveau</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5">15 pts</p>
+                    </div>
+                    <div class="bg-panel/60 border border-line rounded-lg py-4 px-2">
+                        <div class="text-xl mb-1.5">🔥</div>
+                        <p class="text-[11px] text-slate-300 font-medium">Motivation</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5">25 pts</p>
+                    </div>
+                    <div class="bg-panel/60 border border-line rounded-lg py-4 px-2 col-span-2 sm:col-span-1">
+                        <div class="text-xl mb-1.5">🖥️</div>
+                        <p class="text-[11px] text-slate-300 font-medium">Autonomie</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5">10 pts</p>
+                    </div>
+                </div>
+
+                <button onclick="startCalculator()"
+                        class="btn-gold px-10 py-4 rounded-lg text-[12px] font-semibold tracking-[0.15em] uppercase w-full sm:w-auto">
+                    Calculer mon score
+                </button>
+
+                <p class="text-[11px] text-slate-600 mt-5">Aucune réponse n'est jugée. Le résultat est immédiat.</p>
+            </section>
+
+            <!-- ─────────── ÉCRAN 2 : QUESTIONS ─────────── -->
+            <section id="screen-quiz" class="hidden fade-in">
+
+                <div class="flex justify-between items-end mb-3">
+                    <div>
+                        <span id="q-category" class="text-[10px] text-gold uppercase tracking-[0.25em] font-semibold"></span>
+                    </div>
+                    <span id="q-counter" class="text-[11px] text-slate-500 font-light"></span>
+                </div>
+
+                <div class="progress-track h-[3px] rounded-full mb-9 overflow-hidden">
+                    <div id="progress-bar" class="progress-bar h-full rounded-full" style="width:0%"></div>
+                </div>
+
+                <h2 id="q-title" class="font-serif text-2xl sm:text-[1.75rem] font-light leading-snug mb-8"></h2>
+
+                <div id="options-container" class="space-y-3"></div>
+
+                <button id="btn-back" onclick="goBack()"
+                        class="hidden mt-8 text-[11px] text-slate-500 hover:text-gold tracking-wider uppercase transition">
+                    ← Question précédente
+                </button>
+            </section>
+
+            <!-- ─────────── ÉCRAN 3 : CALCUL ─────────── -->
+            <section id="screen-loading" class="hidden text-center py-14 fade-in">
+                <svg class="w-12 h-12 mx-auto mb-6 animate-spin text-gold" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="#22384A" stroke-width="2"></circle>
+                    <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+                <p id="loading-text" class="text-slate-400 font-light text-sm tracking-wide">Analyse de vos réponses…</p>
+            </section>
+
+            <!-- ─────────── ÉCRAN 4 : RÉSULTAT ─────────── -->
+            <section id="screen-result" class="hidden fade-in">
+
+                <!-- Jauge -->
+                <div class="text-center mb-8">
+                    <p class="text-[10px] tracking-[0.3em] text-gold uppercase mb-6">Votre indice de faisabilité</p>
+
+                    <div class="relative inline-block">
+                        <svg width="190" height="190" viewBox="0 0 190 190" class="-rotate-90">
+                            <defs>
+                                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%"   stop-color="#8F7538"/>
+                                    <stop offset="100%" stop-color="#E3C580"/>
+                                </linearGradient>
+                            </defs>
+                            <circle class="gauge-bg"   cx="95" cy="95" r="82" fill="none" stroke-width="8"/>
+                            <circle id="gauge-fill" class="gauge-fill" cx="95" cy="95" r="82" fill="none" stroke-width="8"
+                                    stroke-dasharray="515" stroke-dashoffset="515"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="score-value" class="font-serif text-6xl font-light text-white leading-none">0</span>
+                            <span class="text-[11px] text-slate-500 tracking-[0.2em] mt-1">/ 100</span>
+                        </div>
+                    </div>
+
+                    <div id="result-badge" class="inline-block mt-6 px-5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase border"></div>
+                </div>
+
+                <h2 id="result-title" class="font-serif text-2xl sm:text-3xl font-light text-center leading-snug mb-4"></h2>
+                <p id="result-message" class="text-slate-400 font-light leading-relaxed text-center text-[15px] max-w-xl mx-auto mb-9"></p>
+
+                <!-- Détail par critère -->
+                <div class="bg-panel/50 border border-line rounded-xl p-5 sm:p-6 mb-8">
+                    <p class="text-[10px] text-gold uppercase tracking-[0.22em] mb-5 text-center">Détail de votre profil</p>
+                    <div id="breakdown" class="space-y-4"></div>
+                </div>
+
+                <!-- Plan d'action -->
+                <div class="mb-9">
+                    <p class="text-[10px] text-gold uppercase tracking-[0.22em] mb-4 text-center">Votre plan d'action</p>
+                    <div id="action-plan" class="space-y-3"></div>
+                </div>
+
+                <!-- CTA -->
+                <div class="text-center border-t border-line/70 pt-8">
+                    <p id="cta-intro" class="text-slate-400 font-light text-sm mb-6 max-w-lg mx-auto leading-relaxed"></p>
+                    <a id="result-cta" href="#" target="_blank" rel="noopener"
+                       class="btn-gold inline-block px-9 py-4 rounded-lg text-[12px] font-semibold tracking-[0.15em] uppercase w-full sm:w-auto"></a>
+                    <div class="mt-4">
+                        <a id="result-cta-2" href="#" target="_blank" rel="noopener"
+                           class="btn-ghost inline-block px-9 py-3.5 rounded-lg text-[11px] text-slate-300 tracking-[0.12em] uppercase w-full sm:w-auto"></a>
+                    </div>
+
+                    <button onclick="restart()" class="block mx-auto mt-7 text-[11px] text-slate-600 hover:text-gold transition tracking-wider">
+                        Refaire le diagnostic
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Mentions -->
+    <p class="text-center text-[10px] text-slate-600 mt-6 leading-relaxed px-4">
+        Diagnostic indicatif — IFORCRIM, un institut du Groupe ITS.<br>
+        3 rentrées par an : Septembre 2026 · Janvier 2027 · Avril 2027
+    </p>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════
+   CONFIGURATION
+   ════════════════════════════════════════════════ */
+const CONFIG = {
+    requiredToken : "iforcrim_crimino_2026",   // ?token=iforcrim_crimino_2026
+    tokenEnabled  : true,                      // false = accès libre (intégration LP)
+    links : {
+        inscription : "https://www.iforcrim.fr/inscription",
+        programme   : "https://www.iforcrim.fr/formations/criminologue",
+        financement : "https://www.iforcrim.fr/financement",
+        contact     : "https://www.iforcrim.fr/contact"
+    }
+};
+
+/* ════════════════════════════════════════════════
+   CRITÈRES ET PONDÉRATION  (total = 100)
+   ════════════════════════════════════════════════ */
+const CRITERIA = {
+    dispo      : { label: "Disponibilité",      icon: "⏱️", max: 25 },
+    budget     : { label: "Budget",             icon: "💰", max: 25 },
+    niveau     : { label: "Niveau d'entrée",    icon: "🎓", max: 15 },
+    motivation : { label: "Motivation",         icon: "🔥", max: 25 },
+    digital    : { label: "Autonomie digitale", icon: "🖥️", max: 10 }
+};
+
+/* ════════════════════════════════════════════════
+   QUESTIONNAIRE — 10 questions
+   ════════════════════════════════════════════════ */
+const QUESTIONS = [
+    /* ── DISPONIBILITÉ (25 pts : 15 + 10) ── */
+    {
+        criteria: "dispo",
+        category: "Disponibilité",
+        question: "Concrètement, combien d'heures pouvez-vous consacrer à votre formation chaque semaine ?",
+        help: "La formation représente 150h sur 12 mois, soit environ 3h par semaine.",
+        options: [
+            { text: "4 heures ou plus. J'ai déjà identifié les créneaux dans mon agenda.",              value: 15 },
+            { text: "Entre 2 et 4 heures. C'est jouable en m'organisant un peu.",                        value: 12 },
+            { text: "Environ 1 à 2 heures. Ce sera serré mais je suis prêt(e) à faire des choix.",       value: 7  },
+            { text: "Moins d'une heure. Mon emploi du temps est actuellement saturé.",                   value: 2  }
+        ]
+    },
+    {
+        criteria: "dispo",
+        category: "Disponibilité",
+        question: "Les visioconférences ont lieu le jeudi de 12h à 13h30. Pouvez-vous vous rendre disponible ?",
+        help: "Elles sont recommandées mais non obligatoires : tous les replays sont accessibles à vie dans la bibliothèque virtuelle.",
+        options: [
+            { text: "Oui, régulièrement. J'y serai en direct la plupart du temps.",                      value: 10 },
+            { text: "Parfois. Je compléterai avec les enregistrements quand je ne peux pas.",            value: 8  },
+            { text: "Rarement, mais les replays me conviennent parfaitement.",                           value: 6  },
+            { text: "Jamais, et cela m'inquiète de suivre uniquement en différé.",                       value: 3  }
+        ]
+    },
+
+    /* ── BUDGET (25 pts : 15 + 10) ── */
+    {
+        criteria: "budget",
+        category: "Budget",
+        question: "La formation représente 130 € par mois pendant 12 mois, sans frais. Où vous situez-vous ?",
+        help: "Tarif de lancement : 1 560 € au lieu de 3 120 €, TVA offerte. Frais de dossier : 150 €.",
+        options: [
+            { text: "C'est un budget que je peux dégager sans difficulté dès maintenant.",               value: 15 },
+            { text: "C'est un effort, mais j'y arrive en ajustant quelques dépenses.",                   value: 12 },
+            { text: "C'est tendu. J'aurais besoin de quelques mois pour m'organiser.",                   value: 6  },
+            { text: "Ce n'est pas envisageable dans ma situation financière actuelle.",                  value: 2  }
+        ]
+    },
+    {
+        criteria: "budget",
+        category: "Budget",
+        question: "Avez-vous exploré une piste de financement ou de prise en charge ?",
+        help: "Financement personnel en 12x, prise en charge employeur, OPCO, ou financeur public/paritaire.",
+        options: [
+            { text: "Oui, j'ai une piste concrète (employeur, OPCO ou financeur).",                      value: 10 },
+            { text: "Je finance moi-même, c'est un choix assumé et budgété.",                            value: 9  },
+            { text: "Pas encore, mais je compte me renseigner sérieusement.",                            value: 6  },
+            { text: "Non, et je ne sais pas du tout par où commencer.",                                  value: 3  }
+        ]
+    },
+
+    /* ── NIVEAU (15 pts : 8 + 7) ── */
+    {
+        criteria: "niveau",
+        category: "Niveau d'entrée",
+        question: "Quel est votre niveau d'études validé ?",
+        help: "Le seul prérequis officiel est le baccalauréat ou équivalent, ainsi qu'avoir 18 ans.",
+        options: [
+            { text: "Bac +3 ou plus (licence, master, doctorat).",                                       value: 8 },
+            { text: "Bac +2 (BTS, DUT, DEUG…).",                                                         value: 8 },
+            { text: "Baccalauréat ou équivalent.",                                                       value: 7 },
+            { text: "Pas de baccalauréat, mais une solide expérience professionnelle.",                  value: 3 }
+        ]
+    },
+    {
+        criteria: "niveau",
+        category: "Niveau d'entrée",
+        question: "Quel est votre rapport actuel au champ criminologique, judiciaire ou psychologique ?",
+        help: "Aucun prérequis n'est exigé : le parcours part des fondamentaux et va jusqu'au profilage.",
+        options: [
+            { text: "Je suis un(e) professionnel(le) du secteur (justice, police, santé mentale, social).", value: 7 },
+            { text: "J'ai des bases solides : lectures spécialisées, formations, études antérieures.",      value: 6 },
+            { text: "Je suis un(e) passionné(e) éclairé(e) : documentaires, ouvrages, affaires suivies.",   value: 5 },
+            { text: "Je pars vraiment de zéro, c'est un univers totalement nouveau pour moi.",             value: 4 }
+        ]
+    },
+
+    /* ── MOTIVATION (25 pts : 10 + 8 + 7) ── */
+    {
+        criteria: "motivation",
+        category: "Motivation",
+        question: "Qu'est-ce qui vous amène vers la criminologie aujourd'hui ?",
+        help: "Il n'y a pas de bonne réponse : l'objectif est de mesurer la solidité de votre moteur.",
+        options: [
+            { text: "Une reconversion professionnelle décidée. Je veux exercer, pas seulement savoir.",   value: 10 },
+            { text: "Monter en compétence dans mon métier actuel avec une expertise reconnue.",          value: 9  },
+            { text: "Une passion ancienne que je veux enfin structurer sérieusement.",                    value: 8  },
+            { text: "Une curiosité forte, mais mon projet n'est pas encore défini.",                      value: 4  }
+        ]
+    },
+    {
+        criteria: "motivation",
+        category: "Motivation",
+        question: "Depuis combien de temps ce projet vous habite-t-il ?",
+        help: "L'ancienneté d'un projet est l'un des meilleurs prédicteurs de sa réalisation.",
+        options: [
+            { text: "Depuis plusieurs années. J'y pense sans cesse, il est temps d'agir.",                value: 8 },
+            { text: "Depuis un an environ. Ma réflexion est mûre.",                                       value: 7 },
+            { text: "Depuis quelques mois. L'idée s'installe et se précise.",                             value: 5 },
+            { text: "C'est très récent. Je découvre encore le sujet.",                                    value: 3 }
+        ]
+    },
+    {
+        criteria: "motivation",
+        category: "Motivation",
+        question: "La criminologie n'est pas une profession réglementée en France. Comment recevez-vous cette information ?",
+        help: "IFORCRIM délivre un certificat interne. Ce qui compte : le programme, l'accompagnement et les débouchés réels.",
+        options: [
+            { text: "Je le sais déjà. Ce que je cherche, c'est une compétence réelle, pas un titre.",     value: 7 },
+            { text: "Cela ne me freine pas, tant que la formation est sérieuse et bien encadrée.",        value: 6 },
+            { text: "Cela m'interroge, j'aimerais en savoir plus sur les débouchés concrets.",            value: 4 },
+            { text: "C'est un frein important pour moi, je cherchais un diplôme d'État.",                 value: 1 }
+        ]
+    },
+
+    /* ── AUTONOMIE DIGITALE (10 pts) ── */
+    {
+        criteria: "digital",
+        category: "Autonomie digitale",
+        question: "Comment vous sentez-vous face à une formation 100 % en ligne ?",
+        help: "Plateforme e-learning : cours PDF, vidéos, QCM, visioconférences et bibliothèque virtuelle.",
+        options: [
+            { text: "Très à l'aise. J'ai déjà suivi des formations en ligne sans aucun souci.",           value: 10 },
+            { text: "À l'aise. Je gère les outils numériques du quotidien sans difficulté.",              value: 8  },
+            { text: "Correct. J'apprends vite, avec un peu d'accompagnement au démarrage.",               value: 5  },
+            { text: "Peu à l'aise. L'informatique reste un obstacle réel pour moi.",                      value: 2  }
+        ]
+    }
+];
+
+/* ════════════════════════════════════════════════
+   ÉTAT
+   ════════════════════════════════════════════════ */
+let currentIndex = 0;
+let answers = [];   // { criteria, value }
+
+/* ════════════════════════════════════════════════
+   INITIALISATION
+   ════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+    const token = new URLSearchParams(window.location.search).get('token');
+    const granted = !CONFIG.tokenEnabled || token === CONFIG.requiredToken;
+    document.getElementById(granted ? 'app-container' : 'access-denied').classList.remove('hidden');
+});
+
+/* ════════════════════════════════════════════════
+   NAVIGATION
+   ════════════════════════════════════════════════ */
+function startCalculator() {
+    currentIndex = 0;
+    answers = [];
+    show('screen-quiz', 'screen-intro');
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = QUESTIONS[currentIndex];
+
+    document.getElementById('q-category').innerText = q.category;
+    document.getElementById('q-counter').innerText  = `${currentIndex + 1} / ${QUESTIONS.length}`;
+    document.getElementById('progress-bar').style.width = `${(currentIndex / QUESTIONS.length) * 100}%`;
+
+    document.getElementById('q-title').innerHTML =
+        `${q.question}${q.help ? `<span class="block mt-3 text-[13px] text-slate-500 font-sans font-light leading-relaxed">${q.help}</span>` : ''}`;
+
+    const box = document.getElementById('options-container');
+    box.innerHTML = '';
+
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = "option w-full text-left flex items-start gap-4 p-4 sm:p-[18px] rounded-lg bg-panel/60 border border-line text-slate-300 font-light leading-relaxed text-[14px] sm:text-[15px]";
+        btn.innerHTML = `
+            <span class="option-dot mt-[3px] shrink-0 w-[18px] h-[18px] rounded-full border border-line flex items-center justify-center"></span>
+            <span>${opt.text}</span>`;
+        btn.onclick = () => selectOption(q.criteria, opt.value);
+        btn.style.animation = `fadeIn .3s ease-out ${i * 0.05}s both`;
+        box.appendChild(btn);
+    });
+
+    document.getElementById('btn-back').classList.toggle('hidden', currentIndex === 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectOption(criteria, value) {
+    answers[currentIndex] = { criteria, value };
+    currentIndex++;
+
+    if (currentIndex < QUESTIONS.length) {
+        const s = document.getElementById('screen-quiz');
+        s.classList.remove('fade-in'); void s.offsetWidth; s.classList.add('fade-in');
+        renderQuestion();
+    } else {
+        document.getElementById('progress-bar').style.width = '100%';
+        runLoading();
+    }
+}
+
+function goBack() {
+    if (currentIndex === 0) return;
+    currentIndex--;
+    renderQuestion();
+}
+
+function restart() {
+    document.getElementById('gauge-fill').style.strokeDashoffset = 515;
+    document.getElementById('score-value').innerText = '0';
+    show('screen-intro', 'screen-result');
+}
+
+function show(target, from) {
+    if (from) document.getElementById(from).classList.add('hidden');
+    const el = document.getElementById(target);
+    el.classList.remove('hidden', 'fade-in'); void el.offsetWidth; el.classList.add('fade-in');
+}
+
+/* ════════════════════════════════════════════════
+   SÉQUENCE DE CALCUL
+   ════════════════════════════════════════════════ */
+function runLoading() {
+    show('screen-loading', 'screen-quiz');
+    const steps = [
+        "Analyse de vos réponses…",
+        "Pondération des 5 critères…",
+        "Calcul de votre indice de faisabilité…",
+        "Génération de votre plan d'action…"
+    ];
+    let i = 0;
+    const txt = document.getElementById('loading-text');
+    const int = setInterval(() => {
+        i++;
+        if (i < steps.length) { txt.innerText = steps[i]; }
+        else { clearInterval(int); showResult(); }
+    }, 700);
+}
+
+/* ════════════════════════════════════════════════
+   RÉSULTAT
+   ════════════════════════════════════════════════ */
+function computeScores() {
+    const scores = {};
+    Object.keys(CRITERIA).forEach(k => scores[k] = 0);
+    answers.forEach(a => scores[a.criteria] += a.value);
+    const total = Object.values(scores).reduce((a, b) => a + b, 0);
+    return { scores, total };
+}
+
+function showResult() {
+    const { scores, total } = computeScores();
+    show('screen-result', 'screen-loading');
+
+    /* ---- Jauge animée ---- */
+    const circumference = 515;
+    setTimeout(() => {
+        document.getElementById('gauge-fill').style.strokeDashoffset =
+            circumference - (circumference * total / 100);
+    }, 120);
+
+    animateNumber(document.getElementById('score-value'), total, 1400);
+
+    /* ---- Contenu selon le palier ---- */
+    const profile = getProfile(total, scores);
+
+    const badge = document.getElementById('result-badge');
+    badge.innerText = profile.badge;
+    badge.className = `inline-block mt-6 px-5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase border ${profile.badgeClass}`;
+
+    document.getElementById('result-title').innerHTML  = profile.title;
+    document.getElementById('result-message').innerText = profile.message;
+    document.getElementById('cta-intro').innerText      = profile.ctaIntro;
+
+    const cta1 = document.getElementById('result-cta');
+    cta1.innerText = profile.cta1.label;
+    cta1.href      = profile.cta1.href;
+
+    const cta2 = document.getElementById('result-cta-2');
+    cta2.innerText = profile.cta2.label;
+    cta2.href      = profile.cta2.href;
+
+    renderBreakdown(scores);
+    renderActionPlan(scores, total);
+}
+
+/* ---- Barres par critère ---- */
+function renderBreakdown(scores) {
+    const box = document.getElementById('breakdown');
+    box.innerHTML = '';
+
+    Object.keys(CRITERIA).forEach((key, i) => {
+        const c   = CRITERIA[key];
+        const val = scores[key];
+        const pct = Math.round((val / c.max) * 100);
+
+        let color, verdict;
+        if (pct >= 80)      { color = '#C9A961'; verdict = 'Atout'; }
+        else if (pct >= 55) { color = '#7EA8C4'; verdict = 'Solide'; }
+        else if (pct >= 35) { color = '#C99B61'; verdict = 'À ajuster'; }
+        else                { color = '#B4645A'; verdict = 'Point de vigilance'; }
+
+        const row = document.createElement('div');
+        row.innerHTML = `
+            <div class="flex justify-between items-baseline mb-1.5">
+                <span class="text-[13px] text-slate-300 font-light">${c.icon}&nbsp; ${c.label}</span>
+                <span class="text-[11px] text-slate-500">
+                    <span style="color:${color}" class="font-medium">${verdict}</span>
+                    <span class="ml-2 text-slate-600">${val}/${c.max}</span>
+                </span>
+            </div>
+            <div class="h-[5px] rounded-full bg-[#1A2B3A] overflow-hidden">
+                <div class="h-full rounded-full" style="width:0%;background:${color};transition:width .9s cubic-bezier(.4,0,.2,1) ${i * 0.12}s"></div>
+            </div>`;
+        box.appendChild(row);
+        setTimeout(() => row.querySelector('div[style*="width"]').style.width = pct + '%', 200);
+    });
+}
+
+/* ---- Plan d'action dynamique ---- */
+function renderActionPlan(scores, total) {
+    const box = document.getElementById('action-plan');
+    box.innerHTML = '';
+    const actions = [];
+
+    /* Recommandations correctives */
+    if (scores.dispo / CRITERIA.dispo.max < 0.55) {
+        actions.push({
+            t: "Sécurisez 3 créneaux fixes par semaine",
+            d: "Bloquez 3 × 1h dans votre agenda comme un rendez-vous non négociable. Un nouveau thème est mis en ligne chaque samedi : le rythme est régulier, jamais intensif. Les replays compensent toute absence."
+        });
+    }
+    if (scores.budget / CRITERIA.budget.max < 0.55) {
+        actions.push({
+            t: "Explorez les options de financement",
+            d: "130 €/mois pendant 12 mois, sans frais. Une prise en charge employeur, OPCO ou financeur paritaire est possible : demandez un devis personnalisé pour objectiver votre reste à charge."
+        });
+    }
+    if (scores.niveau / CRITERIA.niveau.max < 0.55) {
+        actions.push({
+            t: "Rassurez-vous sur le niveau d'entrée",
+            d: "Le seul prérequis est le baccalauréat ou équivalent. Le parcours démarre par « La permanence du phénomène criminel » et construit tout depuis les fondamentaux : aucune connaissance préalable n'est nécessaire."
+        });
+    }
+    if (scores.motivation / CRITERIA.motivation.max < 0.55) {
+        actions.push({
+            t: "Clarifiez votre objectif de sortie",
+            d: "Avant de vous engager, définissez ce que vous voulez en faire : exercer, monter en compétence dans votre poste actuel, ou approfondir un sujet. Consultez notre point sur la reconnaissance et les débouchés réels."
+        });
+    }
+    if (scores.digital / CRITERIA.digital.max < 0.55) {
+        actions.push({
+            t: "Testez la plateforme avant de vous engager",
+            d: "L'interface est volontairement simple : cours PDF, vidéos, QCM. Un support technique et pédagogique vous accompagne du premier au dernier jour. Demandez une démonstration."
+        });
+    }
+
+    /* Recommandations de progression (profils solides) */
+    if (actions.length === 0) {
+        actions.push(
+            { t: "Choisissez votre rentrée",
+              d: "Trois sessions par an : Septembre 2026, Janvier 2027, Avril 2027. Les inscriptions sont ouvertes toute l'année — plus tôt vous vous positionnez, plus tôt vous démarrez." },
+            { t: "Anticipez votre validation pratique",
+              d: "Le certificat requiert une moyenne ≥ 12/20 aux 7 QCM et une validation au choix : stage de 35h, mémoire académique ou cycle de 3 ateliers en pédocriminalité (EFPP). Réfléchissez-y dès maintenant." },
+            { t: "Projetez-vous sur la suite du cursus",
+              d: "L'Année 1 pose la culture criminologique complète. Le parcours « Directeur d'agence en criminologie » ouvre ensuite la voie à une pratique professionnelle structurée." }
+        );
+    } else if (actions.length < 3) {
+        actions.push({
+            t: "Positionnez-vous sur une rentrée",
+            d: "Septembre 2026, Janvier 2027 ou Avril 2027 : choisir une date transforme une intention en projet. Les frais de dossier (150 €) réservent votre place."
+        });
+    }
+
+    actions.slice(0, 4).forEach((a, i) => {
+        const item = document.createElement('div');
+        item.className = "flex gap-4 bg-panel/40 border border-line/70 rounded-lg p-4 sm:p-5";
+        item.style.animation = `fadeIn .4s ease-out ${0.3 + i * 0.1}s both`;
+        item.innerHTML = `
+            <span class="shrink-0 w-7 h-7 rounded-full border border-gold/40 text-gold text-[11px] flex items-center justify-center font-medium">${i + 1}</span>
+            <div>
+                <p class="text-[14px] text-white font-medium mb-1.5">${a.t}</p>
+                <p class="text-[13px] text-slate-400 font-light leading-relaxed">${a.d}</p>
+            </div>`;
+        box.appendChild(item);
+    });
+}
+
+/* ---- Profils / paliers ---- */
+function getProfile(total, scores) {
+
+    if (total >= 75) {
+        return {
+            badge: "Profil prêt à démarrer",
+            badgeClass: "border-gold/50 text-gold bg-gold/5",
+            title: "Vous êtes prêt(e).<br><span class='text-gold italic'>Ne perdez pas une session de plus.</span>",
+            message: "Votre score place votre projet dans la catégorie des reconversions parfaitement réalistes. "
+                   + "Disponibilité, budget, niveau, motivation : les conditions sont réunies. Ce qui vous sépare "
+                   + "encore de votre premier cours, ce n'est plus une question de faisabilité — c'est une simple "
+                   + "décision de calendrier. Trois rentrées par an, et une seule à choisir.",
+            ctaIntro: "La prochaine promotion se constitue dès maintenant. Réservez votre place ou parlez à un conseiller pédagogique pour valider les derniers détails.",
+            cta1: { label: "Réserver ma place dans la prochaine promotion", href: CONFIG.links.inscription },
+            cta2: { label: "Voir le programme complet des 36 cours",        href: CONFIG.links.programme }
+        };
+    }
+
+    if (total >= 50) {
+        const weakest = getWeakest(scores);
+        return {
+            badge: "Profil à consolider",
+            badgeClass: "border-[#7EA8C4]/50 text-[#7EA8C4] bg-[#7EA8C4]/5",
+            title: "Vous avez le potentiel.<br><span class='text-gold italic'>Voici ce qu'il faut ajuster.</span>",
+            message: `Votre projet tient debout : la motivation et les fondamentaux sont là. Un point demande "
+                   + "toutefois d'être sécurisé avant de vous engager — principalement votre ${weakest}. `
+                   + "Ce n'est pas un obstacle, c'est un paramètre à régler. Le plan d'action ci-dessous vous "
+                   + "indique précisément comment le lever, point par point.",
+            ctaIntro: "Un échange de quelques minutes avec un conseiller suffit souvent à débloquer ce qui reste. Vous repartirez avec un plan de financement et un calendrier clairs.",
+            cta1: { label: "Échanger avec un conseiller pédagogique", href: CONFIG.links.contact },
+            cta2: { label: "Découvrir les options de financement",    href: CONFIG.links.financement }
+        };
+    }
+
+    return {
+        badge: "Projet en construction",
+        badgeClass: "border-[#C99B61]/50 text-[#C99B61] bg-[#C99B61]/5",
+        title: "Pas encore ?<br><span class='text-gold italic'>Voici comment préparer votre projet.</span>",
+        message: "Votre intérêt pour la criminologie est réel — mais aujourd'hui, plusieurs conditions ne sont "
+               + "pas réunies pour que la formation se déroule sereinement. Ce n'est ni un refus, ni un échec : "
+               + "c'est une information précieuse. La plupart de nos stagiaires ont eux aussi mûri leur projet "
+               + "pendant plusieurs mois avant de franchir le pas. Voici par où commencer.",
+        ctaIntro: "Prenez le temps qu'il faut. Recevez le programme détaillé et gardez le contact : trois rentrées par an, vous ne manquerez rien.",
+        cta1: { label: "Recevoir le programme détaillé", href: CONFIG.links.programme },
+        cta2: { label: "Poser une question à l'équipe",  href: CONFIG.links.contact }
+    };
+}
+
+function getWeakest(scores) {
+    const labels = {
+        dispo      : "disponibilité hebdomadaire",
+        budget     : "capacité de financement",
+        niveau     : "niveau d'entrée",
+        motivation : "clarté d'objectif",
+        digital    : "aisance avec les outils en ligne"
+    };
+    let key = null, min = Infinity;
+    Object.keys(scores).forEach(k => {
+        const ratio = scores[k] / CRITERIA[k].max;
+        if (ratio < min) { min = ratio; key = k; }
+    });
+    return labels[key];
+}
+
+/* ---- Utilitaire : compteur animé ---- */
+function animateNumber(el, target, duration) {
+    const start = performance.now();
+    function frame(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.innerText = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
