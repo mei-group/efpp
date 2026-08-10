@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quel type de criminologue êtes-vous ? — IFORCRIM</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        night:   '#0B1721',
+                        deep:    '#0F1E2A',
+                        panel:   '#132433',
+                        line:    '#22384A',
+                        gold:    '#C9A961',
+                        golddim: '#8F7538'
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans:  ['Inter', 'Helvetica Neue', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B1721;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(201,169,97,0.07) 0%, transparent 45%),
+                radial-gradient(circle at 85% 90%, rgba(30,70,100,0.20) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: #E8EDF2;
+            font-family: 'Inter', Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .fade-in { animation: fadeIn .45s ease-out both; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .rule::after {
+            content: '';
+            display: block;
+            width: 54px;
+            height: 1px;
+            margin: 14px auto 0;
+            background: linear-gradient(90deg, transparent, #C9A961, transparent);
+        }
+
+        .opt {
+            transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+        }
+        .opt:hover {
+            border-color: #C9A961;
+            background-color: rgba(201,169,97,0.06);
+            transform: translateX(3px);
+        }
+        .opt.selected {
+            border-color: #C9A961;
+            background-color: rgba(201,169,97,0.10);
+        }
+
+        .bar-fill { transition: width .5s cubic-bezier(.4,0,.2,1); }
+
+        input:focus { outline: none; border-color: #C9A961; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0B1721; }
+        ::-webkit-scrollbar-thumb { background: #22384A; border-radius: 4px; }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center px-4 py-10">
+
+<div class="w-full max-w-2xl">
+
+    <!-- ============ EN-TÊTE ============ -->
+    <header class="text-center mb-8">
+        <div class="font-serif text-2xl tracking-[0.3em] text-white">IFORCRIM</div>
+        <div class="w-16 h-px bg-gold mx-auto mt-2 opacity-60"></div>
+    </header>
+
+    <!-- ============ ÉCRAN 0 : ACCÈS ============ -->
+    <section id="screen-lock" class="hidden fade-in bg-deep border border-line rounded-xl p-10 text-center">
+        <p class="text-gold text-xs tracking-[0.2em] uppercase mb-4">Accès restreint</p>
+        <h1 class="font-serif text-3xl font-light mb-4">Ce test est réservé</h1>
+        <p class="text-slate-400 font-light leading-relaxed">
+            Le lien utilisé n'est pas valide. Vérifiez le lien reçu par email ou contactez l'équipe IFORCRIM.
+        </p>
+    </section>
+
+    <!-- ============ ÉCRAN 1 : INTRO ============ -->
+    <section id="screen-intro" class="hidden fade-in bg-deep border border-line rounded-xl p-10 text-center">
+        <p class="text-gold text-xs tracking-[0.2em] uppercase mb-5">Profilage inversé</p>
+
+        <h1 class="font-serif text-4xl sm:text-5xl font-light leading-tight mb-6 rule">
+            Quel type de<br><span class="text-gold">criminologue</span> êtes-vous ?
+        </h1>
+
+        <p class="text-slate-300 font-light leading-relaxed mb-4">
+            Vous avez l'habitude d'analyser les autres. Cette fois, l'analyse porte sur vous.
+        </p>
+        <p class="text-slate-400 text-sm font-light leading-relaxed mb-8">
+            10 situations, aucune bonne réponse. Vos choix révèlent la manière dont votre esprit
+            aborde naturellement le crime — et le profil criminologique qui vous correspond.
+        </p>
+
+        <div class="grid grid-cols-3 gap-3 mb-8 text-center">
+            <div class="bg-panel border border-line rounded-lg py-4">
+                <div class="font-serif text-2xl text-gold">10</div>
+                <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-1">Questions</div>
+            </div>
+            <div class="bg-panel border border-line rounded-lg py-4">
+                <div class="font-serif text-2xl text-gold">3</div>
+                <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-1">Minutes</div>
+            </div>
+            <div class="bg-panel border border-line rounded-lg py-4">
+                <div class="font-serif text-2xl text-gold">4</div>
+                <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-1">Profils</div>
+            </div>
+        </div>
+
+        <button onclick="startQuiz()"
+                class="w-full bg-gold hover:bg-golddim text-night font-medium py-4 rounded-lg tracking-wide transition-colors">
+            Commencer l'analyse
+        </button>
+
+        <p class="text-slate-500 text-xs mt-5 font-light">
+            Résultat immédiat · Aucune inscription requise pour démarrer
+        </p>
+    </section>
+
+    <!-- ============ ÉCRAN 2 : QUESTIONS ============ -->
+    <section id="screen-quiz" class="hidden fade-in">
+        <div class="bg-deep border border-line rounded-xl p-8 sm:p-10">
+
+            <div class="flex justify-between items-center text-xs mb-3">
+                <span id="q-counter" class="text-gold tracking-[0.15em] uppercase"></span>
+                <span id="q-percent" class="text-slate-500"></span>
+            </div>
+
+            <div class="w-full h-px bg-line mb-8 overflow-hidden">
+                <div id="progress" class="bar-fill h-px bg-gold" style="width:0%"></div>
+            </div>
+
+            <h2 id="q-text" class="font-serif text-2xl sm:text-3xl font-light leading-snug mb-8"></h2>
+
+            <div id="q-options" class="space-y-3"></div>
+
+            <button id="btn-back" onclick="prevQuestion()"
+                    class="mt-8 text-slate-500 hover:text-gold text-sm transition-colors">
+                ← Question précédente
+            </button>
+        </div>
+    </section>
+
+    <!-- ============ ÉCRAN 3 : CAPTURE EMAIL ============ -->
+    <section id="screen-capture" class="hidden fade-in bg-deep border border-line rounded-xl p-10">
+        <div class="text-center mb-8">
+            <p class="text-gold text-xs tracking-[0.2em] uppercase mb-4">Analyse terminée</p>
+            <h2 class="font-serif text-3xl font-light leading-tight mb-4 rule">
+                Votre profil criminologique<br>est prêt
+            </h2>
+            <p class="text-slate-400 text-sm font-light leading-relaxed mt-6">
+                Indiquez votre prénom et votre email pour découvrir votre profil détaillé,
+                vos forces naturelles et les modules de la formation qui vous correspondent le mieux.
+            </p>
+        </div>
+
+        <form id="capture-form" onsubmit="submitCapture(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2">Prénom</label>
+                <input type="text" id="input-firstname" required
+                       class="w-full bg-panel border border-line rounded-lg px-4 py-3 text-white placeholder-slate-600 font-light"
+                       placeholder="Votre prénom">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2">Email</label>
+                <input type="email" id="input-email" required
+                       class="w-full bg-panel border border-line rounded-lg px-4 py-3 text-white placeholder-slate-600 font-light"
+                       placeholder="vous@exemple.fr">
+            </div>
+
+            <label class="flex items-start gap-3 pt-2 cursor-pointer">
+                <input type="checkbox" id="input-consent" required class="mt-1 accent-gold">
+                <span class="text-slate-500 text-xs font-light leading-relaxed">
+                    J'accepte de recevoir mon résultat ainsi que les informations d'IFORCRIM
+                    sur la formation en criminologie. Désinscription possible à tout moment.
+                </span>
+            </label>
+
+            <button type="submit"
+                    class="w-full bg-gold hover:bg-golddim text-night font-medium py-4 rounded-lg tracking-wide transition-colors mt-2">
+                Révéler mon profil
+            </button>
+        </form>
+    </section>
+
+    <!-- ============ ÉCRAN 4 : RÉSULTAT ============ -->
+    <section id="screen-result" class="hidden fade-in">
+
+        <div class="bg-deep border border-line rounded-xl overflow-hidden">
+
+            <!-- Bandeau profil -->
+            <div class="border-b border-line px-8 sm:px-10 py-10 text-center"
+                 style="background:linear-gradient(180deg, rgba(201,169,97,0.10) 0%, transparent 100%)">
+                <p class="text-slate-400 text-xs tracking-[0.2em] uppercase mb-4">Votre profil dominant</p>
+                <div id="r-icon" class="text-5xl mb-4"></div>
+                <h2 id="r-title" class="font-serif text-4xl font-light text-gold mb-3"></h2>
+                <p id="r-tagline" class="text-slate-300 font-light italic"></p>
+            </div>
+
+            <!-- Corps -->
+            <div class="px-8 sm:px-10 py-10">
+
+                <p id="r-desc" class="text-slate-300 font-light leading-relaxed mb-8"></p>
+
+                <!-- Forces -->
+                <div class="mb-8">
+                    <h3 class="text-gold text-xs tracking-[0.2em] uppercase mb-4">Vos forces naturelles</h3>
+                    <ul id="r-strengths" class="space-y-3"></ul>
+                </div>
+
+                <!-- Répartition -->
+                <div class="mb-8">
+                    <h3 class="text-gold text-xs tracking-[0.2em] uppercase mb-4">Votre répartition</h3>
+                    <div id="r-bars" class="space-y-4"></div>
+                </div>
+
+                <!-- Modules recommandés -->
+                <div class="bg-panel border border-line rounded-lg p-6 mb-8">
+                    <h3 class="text-gold text-xs tracking-[0.2em] uppercase mb-4">
+                        Les modules faits pour vous
+                    </h3>
+                    <ul id="r-modules" class="space-y-2"></ul>
+                    <p class="text-slate-500 text-xs font-light mt-4 pt-4 border-t border-line">
+                        Extraits du parcours « Criminologue : de l'expertise criminelle au profilage » —
+                        36 cours et 36 conférences sur 12 mois, 100% e-learning.
+                    </p>
+                </div>
+
+                <!-- Message de légitimation -->
+                <div class="border-l-2 border-gold pl-5 mb-8">
+                    <p id="r-legit" class="text-slate-300 font-light leading-relaxed italic"></p>
+                </div>
+
+                <!-- CTA -->
+                <a id="r-cta" href="#" target="_blank" rel="noopener"
+                   class="block w-full bg-gold hover:bg-golddim text-night font-medium text-center py-4 rounded-lg tracking-wide transition-colors">
+                </a>
+
+                <a href="https://www.iforcrim.fr/" target="_blank" rel="noopener"
+                   class="block w-full border border-line hover:border-gold text-slate-300 hover:text-gold text-center py-4 rounded-lg tracking-wide transition-colors mt-3 text-sm">
+                    Voir le programme complet
+                </a>
+
+                <button onclick="restart()"
+                        class="w-full text-slate-600 hover:text-slate-400 text-xs mt-6 transition-colors">
+                    Refaire le test
+                </button>
+            </div>
+        </div>
+
+        <p class="text-center text-slate-600 text-xs mt-6 font-light leading-relaxed">
+            IFORCRIM — Institut de Formation et de Recherche des Criminologues<br>
+            Un institut du Groupe ITS
+        </p>
+    </section>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONFIGURATION
+   ═══════════════════════════════════════════════ */
+const CONFIG = {
+    tokenEnabled : false,                        // true = accès par lien avec token
+    requiredToken: 'iforcrim_profil_2026',
+
+    links: {
+        inscription : 'https://www.iforcrim.fr/',
+        programme   : 'https://www.iforcrim.fr/',
+        contact     : 'https://www.iforcrim.fr/'
+    },
+
+    // Endpoint de collecte (Brevo, Make, Zapier, Google Sheet…). Laisser vide pour désactiver.
+    webhookUrl: ''
+};
+
+/* ═══════════════════════════════════════════════
+   PROFILS
+   ═══════════════════════════════════════════════ */
+const PROFILES = {
+    profileur: {
+        key: 'profileur',
+        icon: '🔍',
+        title: 'Le Profileur',
+        tagline: "Vous lisez les comportements là où les autres ne voient rien.",
+        desc: "Votre esprit fonctionne par indices. Là où la plupart des gens voient une scène, vous voyez une séquence : un geste hésitant, un objet déplacé, une signature comportementale. Vous ne cherchez pas ce qui s'est passé, vous cherchez qui a agi — et pourquoi de cette manière précise. Cette capacité à reconstruire un individu à partir de traces éparses est exactement le cœur du profilage criminel.",
+        strengths: [
+            "Lecture fine des détails et des incohérences",
+            "Raisonnement inductif : du fragment vers l'ensemble",
+            "Intuition comportementale, ancrée dans l'observation",
+            "Capacité à tenir plusieurs hypothèses en parallèle"
+        ],
+        modules: [
+            "Partie 4 · Les bases du profilage criminel",
+            "Partie 4 · Analyse du dossier et de la scène de crime",
+            "Partie 4 · Reconstitution des faits et construction du profil",
+            "Conférence · Homicide multiple et polymorphisme infractionnel"
+        ],
+        legit: "Cette manière de regarder le monde n'est pas une curiosité malsaine. C'est une compétence analytique rare, que les services d'enquête mettent des années à former. Vous en possédez déjà le socle intuitif — il lui manque la méthode.",
+        cta: "Découvrir la partie Profilage du programme"
+    },
+
+    analyste: {
+        key: 'analyste',
+        icon: '⚖️',
+        title: "L'Analyste Judiciaire",
+        tagline: "Votre logique et votre sens de la justice sont vos armes.",
+        desc: "Vous avez besoin que les choses tiennent debout. Une accusation sans preuve vous met mal à l'aise, une procédure bâclée vous irrite, une décision arbitraire vous révolte. Votre esprit cherche la règle, la cohérence, l'administration rigoureuse de la preuve. C'est le tempérament de ceux qui construisent des dossiers solides — et qui empêchent les erreurs judiciaires.",
+        strengths: [
+            "Rigueur procédurale et goût du raisonnement structuré",
+            "Sens aigu de l'équité et de la proportionnalité",
+            "Aptitude à hiérarchiser les preuves et les faits",
+            "Résistance aux conclusions hâtives et aux effets d'émotion"
+        ],
+        modules: [
+            "Partie 2 · Le droit pénal et ses sources",
+            "Partie 2 · La procédure pénale",
+            "Partie 6 · L'organisation judiciaire et les voies de recours",
+            "Conférence · Méthodologie du syllogisme juridique"
+        ],
+        legit: "Votre besoin de justice n'est pas de la rigidité. C'est la matière première de tous ceux qui font tenir un système pénal debout : magistrats, experts, analystes. Ce que vous ressentez comme une exigence personnelle est en réalité une posture professionnelle.",
+        cta: "Découvrir la partie Sciences criminelles"
+    },
+
+    psycho: {
+        key: 'psycho',
+        icon: '🧠',
+        title: 'Le Psycho-Criminologue',
+        tagline: "Vous cherchez à comprendre l'humain derrière l'acte.",
+        desc: "La question qui vous habite n'est pas « qu'a-t-il fait ? » mais « comment en est-il arrivé là ? ». Vous refusez l'explication facile du monstre, parce que vous pressentez qu'un passage à l'acte est toujours le point d'aboutissement d'une trajectoire. Structures de personnalité, pulsion, perversion, rupture entre le normal et le pathologique : c'est ce terrain-là qui vous appelle.",
+        strengths: [
+            "Empathie analytique : comprendre sans excuser",
+            "Intérêt pour les mécanismes psychiques profonds",
+            "Capacité à supporter la complexité et l'ambivalence",
+            "Écoute clinique et attention au récit de vie"
+        ],
+        modules: [
+            "Partie 3 · L'énigme humaine du passage à l'acte",
+            "Partie 3 · La pulsion / La perversion / Du normal au pathologique",
+            "Partie 5 · Les personnalités pathologiques et le criminel psychopathe",
+            "Conférence · Méthodologie de l'expertise psychologique"
+        ],
+        legit: "Vouloir comprendre celui qui a commis l'irréparable n'est pas de la complaisance. C'est la condition de toute prévention de la récidive, de tout travail d'expertise, de tout accompagnement. Votre besoin de comprendre est un outil, pas une faiblesse.",
+        cta: "Découvrir la partie Psychopathologie criminelle"
+    },
+
+    stratege: {
+        key: 'stratege',
+        icon: '🗺️',
+        title: 'Le Stratège de Sécurité',
+        tagline: "Vous pensez prévention, politique, protection.",
+        desc: "Vous voyez au-delà du cas individuel. Un crime isolé vous intéresse moins que ce qu'il révèle d'un territoire, d'une politique publique défaillante, d'un sentiment d'insécurité qui se propage. Vous raisonnez en flux, en statistiques, en dispositifs. C'est le regard de ceux qui conçoivent les politiques de sécurité et mesurent réellement la délinquance plutôt que de la commenter.",
+        strengths: [
+            "Vision systémique et sens du contexte social",
+            "Aptitude à lire les données et les tendances",
+            "Réflexe préventif plutôt que réactif",
+            "Compréhension des enjeux institutionnels et politiques"
+        ],
+        modules: [
+            "Partie 7 · La mesure de la délinquance",
+            "Partie 7 · La politique de sécurité nationale",
+            "Partie 7 · Le sentiment d'insécurité et la peur du crime",
+            "Partie 1 · Le contrôle social"
+        ],
+        legit: "Votre manière de penser en grand n'est pas de l'abstraction. C'est exactement ce qui manque dans le débat public sur la sécurité : des gens capables de distinguer la réalité criminelle du bruit médiatique. Cette lucidité se forme, et elle se professionnalise.",
+        cta: "Découvrir la partie Science politique de sécurité"
+    }
+};
+
+/* ═══════════════════════════════════════════════
+   QUESTIONS
+   Chaque option attribue des points aux 4 profils
+   ═══════════════════════════════════════════════ */
+const QUESTIONS = [
+    {
+        text: "Une affaire criminelle fait la une. Quel est le premier détail que vous cherchez ?",
+        options: [
+            { label: "La manière dont les faits se sont déroulés, dans l'ordre précis", scores: { profileur: 3, analyste: 1 } },
+            { label: "Ce que dit exactement la procédure, et ce qui est prouvé", scores: { analyste: 3, profileur: 1 } },
+            { label: "Le parcours de vie de l'auteur, son histoire", scores: { psycho: 3, profileur: 1 } },
+            { label: "Le contexte : quartier, milieu, failles du système", scores: { stratege: 3, psycho: 1 } }
+        ]
+    },
+    {
+        text: "Dans un documentaire criminel, quel moment retient le plus votre attention ?",
+        options: [
+            { label: "La reconstitution de la scène et l'analyse des indices", scores: { profileur: 3, analyste: 1 } },
+            { label: "Le procès, les plaidoiries, la décision du tribunal", scores: { analyste: 3, stratege: 1 } },
+            { label: "L'entretien avec l'auteur, son regard, ses mots", scores: { psycho: 3, profileur: 1 } },
+            { label: "Les statistiques et l'ampleur du phénomène", scores: { stratege: 3, analyste: 1 } }
+        ]
+    },
+    {
+        text: "Face à un comportement humain que vous ne comprenez pas, votre réflexe :",
+        options: [
+            { label: "Observer davantage, repérer les schémas récurrents", scores: { profileur: 3, psycho: 1 } },
+            { label: "Chercher la règle ou la norme qui a été enfreinte", scores: { analyste: 3, stratege: 1 } },
+            { label: "Chercher ce qui, dans son histoire, l'explique", scores: { psycho: 3, profileur: 1 } },
+            { label: "Chercher ce qui, dans son environnement, l'a produit", scores: { stratege: 3, psycho: 1 } }
+        ]
+    },
+    {
+        text: "Un proche vous dit : « Comment tu peux t'intéresser à ça ? » Vous répondez :",
+        options: [
+            { label: "« Parce que tout laisse une trace, et que ça m'obsède. »", scores: { profileur: 3, psycho: 1 } },
+            { label: "« Parce que la justice, ça se construit avec de la rigueur. »", scores: { analyste: 3, stratege: 1 } },
+            { label: "« Parce que personne ne naît criminel. »", scores: { psycho: 3, stratege: 1 } },
+            { label: "« Parce qu'on pourrait éviter beaucoup de drames. »", scores: { stratege: 3, analyste: 1 } }
+        ]
+    },
+    {
+        text: "Quelle affirmation vous ressemble le plus ?",
+        options: [
+            { label: "Je remarque des choses que les autres ne voient pas.", scores: { profileur: 3 } },
+            { label: "J'ai un sens de la justice très développé, parfois inconfortable.", scores: { analyste: 3 } },
+            { label: "Les gens se confient à moi facilement.", scores: { psycho: 3 } },
+            { label: "Je pense souvent en termes de « comment éviter que ça recommence ».", scores: { stratege: 3 } }
+        ]
+    },
+    {
+        text: "On vous confie un dossier d'enquête complet. Par quoi commencez-vous ?",
+        options: [
+            { label: "Les photographies de la scène et le rapport médico-légal", scores: { profileur: 3, psycho: 1 } },
+            { label: "Le procès-verbal et la chronologie des actes de procédure", scores: { analyste: 3 } },
+            { label: "Les auditions et les expertises psychologiques", scores: { psycho: 3, profileur: 1 } },
+            { label: "Le contexte géographique et les antécédents du secteur", scores: { stratege: 3, analyste: 1 } }
+        ]
+    },
+    {
+        text: "Ce qui vous dérange le plus dans le traitement médiatique du crime :",
+        options: [
+            { label: "Les conclusions tirées sans aucun élément matériel", scores: { profileur: 2, analyste: 2 } },
+            { label: "Le mépris de la présomption d'innocence", scores: { analyste: 3 } },
+            { label: "Le mot « monstre », qui empêche de comprendre", scores: { psycho: 3 } },
+            { label: "L'entretien de la peur au détriment des chiffres réels", scores: { stratege: 3 } }
+        ]
+    },
+    {
+        text: "Si vous deviez exercer demain, quelle mission vous attirerait le plus ?",
+        options: [
+            { label: "Appuyer une enquête en établissant le profil d'un auteur inconnu", scores: { profileur: 3 } },
+            { label: "Analyser des dossiers judiciaires et appuyer une défense ou une partie civile", scores: { analyste: 3 } },
+            { label: "Accompagner des auteurs pour prévenir la récidive", scores: { psycho: 3 } },
+            { label: "Conseiller une collectivité sur sa politique de prévention", scores: { stratege: 3 } }
+        ]
+    },
+    {
+        text: "Votre plus grande qualité dans un travail d'équipe :",
+        options: [
+            { label: "Je repère l'élément que tout le monde a manqué.", scores: { profileur: 3 } },
+            { label: "Je structure, je documente, je sécurise le raisonnement.", scores: { analyste: 3 } },
+            { label: "Je comprends les gens et je désamorce les tensions.", scores: { psycho: 3 } },
+            { label: "Je garde la vue d'ensemble et j'anticipe.", scores: { stratege: 3 } }
+        ]
+    },
+    {
+        text: "Pour finir : qu'attendez-vous vraiment d'une formation en criminologie ?",
+        options: [
+            { label: "Une méthode rigoureuse pour analyser une scène et un auteur", scores: { profileur: 3 } },
+            { label: "Des bases juridiques solides et une culture procédurale", scores: { analyste: 3 } },
+            { label: "Comprendre en profondeur les mécanismes du passage à l'acte", scores: { psycho: 3 } },
+            { label: "Saisir les enjeux collectifs de la criminalité et de sa prévention", scores: { stratege: 3 } }
+        ]
+    }
+];
+
+/* ═══════════════════════════════════════════════
+   ÉTAT
+   ═══════════════════════════════════════════════ */
+let current = 0;
+let answers = [];
+let finalScores = null;
+let finalProfile = null;
+
+/* ═══════════════════════════════════════════════
+   INITIALISATION
+   ═══════════════════════════════════════════════ */
+(function init() {
+    if (CONFIG.tokenEnabled) {
+        const token = new URLSearchParams(window.location.search).get('token');
+        if (token !== CONFIG.requiredToken) {
+            show('screen-lock');
+            return;
+        }
+    }
+    show('screen-intro');
+})();
+
+function show(id) {
+    ['screen-lock','screen-intro','screen-quiz','screen-capture','screen-result']
+        .forEach(s => document.getElementById(s).classList.add('hidden'));
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.classList.remove('fade-in');
+    void el.offsetWidth;
+    el.classList.add('fade-in');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ═══════════════════════════════════════════════
+   DÉROULEMENT DU QUIZ
+   ═══════════════════════════════════════════════ */
+function startQuiz() {
+    current = 0;
+    answers = [];
+    show('screen-quiz');
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = QUESTIONS[current];
+
+    document.getElementById('q-counter').innerText = `Question ${current + 1} / ${QUESTIONS.length}`;
+    document.getElementById('q-percent').innerText = Math.round((current / QUESTIONS.length) * 100) + '%';
+    document.getElementById('progress').style.width = ((current / QUESTIONS.length) * 100) + '%';
+    document.getElementById('q-text').innerText = q.text;
+
+    const box = document.getElementById('q-options');
+    box.innerHTML = '';
+
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt w-full text-left bg-panel border border-line rounded-lg px-5 py-4 text-slate-200 font-light leading-relaxed';
+        if (answers[current] === i) btn.classList.add('selected');
+        btn.innerText = opt.label;
+        btn.onclick = () => selectOption(i);
+        box.appendChild(btn);
+    });
+
+    document.getElementById('btn-back').style.visibility = current === 0 ? 'hidden' : 'visible';
+}
+
+function selectOption(index) {
+    answers[current] = index;
+
+    // Feedback visuel avant transition
+    const btns = document.querySelectorAll('#q-options .opt');
+    btns.forEach(b => b.classList.remove('selected'));
+    btns[index].classList.add('selected');
+
+    setTimeout(() => {
+        if (current < QUESTIONS.length - 1) {
+            current++;
+            renderQuestion();
+        } else {
+            document.getElementById('progress').style.width = '100%';
+            computeResult();
+            show('screen-capture');
+        }
+    }, 260);
+}
+
+function prevQuestion() {
+    if (current > 0) {
+        current--;
+        renderQuestion();
+    }
+}
+
+/* ═══════════════════════════════════════════════
+   CALCUL DU PROFIL
+   ═══════════════════════════════════════════════ */
+function computeResult() {
+    const scores = { profileur: 0, analyste: 0, psycho: 0, stratege: 0 };
+
+    answers.forEach((optIndex, qIndex) => {
+        const s = QUESTIONS[qIndex].options[optIndex].scores;
+        Object.keys(s).forEach(k => scores[k] += s[k]);
+    });
+
+    const total = Object.values(scores).reduce((a, b) => a + b, 0) || 1;
+
+    finalScores = Object.keys(scores).map(k => ({
+        key: k,
+        raw: scores[k],
+        pct: Math.round((scores[k] / total) * 100)
+    })).sort((a, b) => b.raw - a.raw);
+
+    finalProfile = PROFILES[finalScores[0].key];
+}
+
+/* ═══════════════════════════════════════════════
+   CAPTURE EMAIL
+   ═══════════════════════════════════════════════ */
+function submitCapture(e) {
+    e.preventDefault();
+
+    const data = {
+        prenom  : document.getElementById('input-firstname').value.trim(),
+        email   : document.getElementById('input-email').value.trim(),
+        profil  : finalProfile.title,
+        profilKey: finalProfile.key,
+        scores  : finalScores,
+        outil   : 'quiz-profil-criminologue',
+        date    : new Date().toISOString()
+    };
+
+    if (CONFIG.webhookUrl) {
+        fetch(CONFIG.webhookUrl, {
+            method : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body   : JSON.stringify(data)
+        }).catch(() => {}); // on n'empêche jamais l'affichage du résultat
+    }
+
+    renderResult(data.prenom);
+    show('screen-result');
+}
+
+/* ═══════════════════════════════════════════════
+   AFFICHAGE DU RÉSULTAT
+   ═══════════════════════════════════════════════ */
+function renderResult(firstname) {
+    const p = finalProfile;
+
+    document.getElementById('r-icon').innerText    = p.icon;
+    document.getElementById('r-title').innerText   = p.title;
+    document.getElementById('r-tagline').innerText = `« ${p.tagline} »`;
+
+    const intro = firstname ? `${firstname}, ` : '';
+    document.getElementById('r-desc').innerText = intro + p.desc.charAt(0).toLowerCase() + p.desc.slice(1);
+
+    // Forces
+    const ul = document.getElementById('r-strengths');
+    ul.innerHTML = '';
+    p.strengths.forEach(s => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3 text-slate-300 font-light text-sm leading-relaxed';
+        li.innerHTML = `<span class="text-gold mt-1">—</span><span>${s}</span>`;
+        ul.appendChild(li);
+    });
+
+    // Barres de répartition
+    const bars = document.getElementById('r-bars');
+    bars.innerHTML = '';
+    finalScores.forEach((s, i) => {
+        const prof = PROFILES[s.key];
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+            <div class="flex justify-between text-xs mb-2">
+                <span class="${i === 0 ? 'text-gold' : 'text-slate-400'} font-light">${prof.icon} ${prof.title}</span>
+                <span class="${i === 0 ? 'text-gold' : 'text-slate-500'}">${s.pct}%</span>
+            </div>
+            <div class="w-full h-1 bg-panel rounded-full overflow-hidden">
+                <div class="bar-fill h-1 rounded-full ${i === 0 ? 'bg-gold' : 'bg-line'}" style="width:0%"></div>
+            </div>`;
+        bars.appendChild(wrap);
+        setTimeout(() => {
+            wrap.querySelector('.bar-fill').style.width = s.pct + '%';
+        }, 120 + i * 120);
+    });
+
+    // Modules
+    const mods = document.getElementById('r-modules');
+    mods.innerHTML = '';
+    p.modules.forEach(m => {
+        const li = document.createElement('li');
+        li.className = 'text-slate-300 font-light text-sm leading-relaxed flex items-start gap-3';
+        li.innerHTML = `<span class="text-gold">›</span><span>${m}</span>`;
+        mods.appendChild(li);
+    });
+
+    document.getElementById('r-legit').innerText = p.legit;
+
+    const cta = document.getElementById('r-cta');
+    cta.innerText = p.cta;
+    cta.href = CONFIG.links.inscription;
+}
+
+/* ═══════════════════════════════════════════════
+   RESET
+   ═══════════════════════════════════════════════ */
+function restart() {
+    current = 0;
+    answers = [];
+    finalScores = null;
+    finalProfile = null;
+    document.getElementById('capture-form').reset();
+    show('screen-intro');
+}
+</script>
+
+</body>
+</html>
